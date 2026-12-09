@@ -195,6 +195,14 @@ it "4.1 arm64-chroot enters the sysroot: uname -m == aarch64"
 out="$(dexec 'arm64-chroot uname -m')"
 assert_contains "$out" "aarch64"
 
+it "4.1b arm64-chroot disables emulated pointer authentication on non-arm64 containers"
+if [ "$(docker exec "$CTN" dpkg --print-architecture)" = "arm64" ]; then
+    _pass "$CURRENT_TEST"   # native arm64 runs the sysroot without QEMU
+else
+    out="$(dexec 'arm64-chroot printenv QEMU_CPU')"
+    assert_contains "$out" "max,pauth=off"
+fi
+
 WS="$(docker exec "$CTN" bash -lc 'printf %s "$ROS2_WS"')"
 PKG="$WS/src/smoke_pkg"
 

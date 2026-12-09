@@ -51,7 +51,7 @@ applications for the target board.
 | --- | --- |
 | `v2h_cross.cmake`, `v4h_cross.cmake`, `x5h_cross.cmake` | CMake toolchain files (per-board compiler flags, sysroot, `rpath-link` fixups). One is copied to `cross.cmake` based on `PRODUCT`. |
 | `cross-colcon-build.sh` | `colcon build` wrapper that injects the toolchain + Python paths into `--cmake-args`. Installed as `cross-colcon-build`. |
-| `arm64-chroot.sh` | Enters the ARM64 sysroot via QEMU + `chroot` (used to run `rosdep`/`apt` against the target). |
+| `arm64-chroot.sh` | Enters the ARM64 sysroot via QEMU + `chroot` (used to run `rosdep`/`apt` against the target). On AMD64 containers QEMU runs with `QEMU_CPU=max,pauth=off` for speed; set `QEMU_CPU` to override. |
 | `sysroot-rosdep-install.sh` | Copies the ROS 2 workspace into the sysroot and installs build-time dependencies with `rosdep`. |
 | `sysroot-fix.py` + `sysroot-fix.yaml` | Relocate hardcoded absolute paths in the sysroot's exported CMake target files so cross builds resolve correctly. |
 | `sysroot-fix-append.template.yaml` | Tracked template for the user-local fixups file. Seeded to `sysroot-fix-append.yaml` on container start when that file is missing. |

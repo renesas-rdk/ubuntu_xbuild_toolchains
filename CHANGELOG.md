@@ -1,5 +1,11 @@
 # Change Log
 
+## [1.7.0] - 2026-12-09
+
+### Changed
+
+- `arm64-chroot` on AMD64 containers now runs QEMU with `QEMU_CPU=max,pauth=off`. QEMU's default CPU model emulates ARM pointer authentication in software on every function return of Ubuntu's arm64 binaries, which made `apt`, `dpkg`, `python3` and `rosdep` in the sysroot tens of times slower than necessary (`apt-get check`: about 21 s before, 2.5 s now). Set `QEMU_CPU` to choose another CPU model; if QEMU rejects the model, the wrapper warns and falls back to QEMU's default.
+
 ## [1.6.0] - 2026-10-28
 
 ### Added
