@@ -5,6 +5,8 @@
 #   It uses QEMU only when the container architecture is not ARM64.
 # Input Arguments:
 #   All arguments are passed to the chroot command.
+# Environment:
+#   QEMU_CPU  CPU model QEMU emulates in the chroot (default: max,pauth=off).
 # -----------------------------------------------------------------------------
 
 set -e
@@ -72,12 +74,27 @@ export LANG=C.UTF-8
 export LC_ALL=C.UTF-8
 
 mount_chroot
+chroot_env=()
 if [ "$use_qemu" -eq 1 ]; then
     if [ ! -x "$ARM64_SYSROOT/usr/bin/qemu-aarch64-static" ]; then
         echo "qemu-aarch64-static is required for $container_arch containers but was not found in the sysroot." >&2
         exit 1
     fi
     sudo update-binfmts --enable qemu-aarch64 2>/dev/null || true
+
+    # QEMU's default CPU model implements ARMv8.3 pointer authentication and
+    # computes every signature in software. Ubuntu builds its arm64 packages
+    # with pointer authentication, so each function return pays for it and
+    # apt, dpkg and python run tens of times slower than they need to.
+    # Without the feature the same instructions are no-ops, exactly as on
+    # the ARMv8.0-8.2 cores these packages also have to run on.
+    # sudo resets the environment, so the variable is passed through env.
+    qemu_cpu="${QEMU_CPU:-max,pauth=off}"
+    if sudo env QEMU_CPU="$qemu_cpu" chroot "$ARM64_SYSROOT" /bin/true 2>/dev/null; then
+        chroot_env=(env "QEMU_CPU=$qemu_cpu")
+    else
+        echo "QEMU does not accept the CPU model '$qemu_cpu'; using its default (slower)." >&2
+    fi
 else
     echo "Native ARM64 container detected; entering sysroot without QEMU."
 fi
@@ -85,4 +102,4 @@ echo "Entering ARM64 chroot environment..."
 printf '\033[32mExecuting command: \033[36msudo'
 printf ' %q' "$@"
 printf '\033[0m\n'
-sudo chroot "$ARM64_SYSROOT" "$@"
+sudo "${chroot_env[@]}" chroot "$ARM64_SYSROOT" "$@"
