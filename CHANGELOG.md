@@ -6,6 +6,10 @@
 
 - `arm64-chroot` on AMD64 containers now runs QEMU with `QEMU_CPU=max,pauth=off`. QEMU's default CPU model emulates ARM pointer authentication in software on every function return of Ubuntu's arm64 binaries, which made `apt`, `dpkg`, `python3` and `rosdep` in the sysroot tens of times slower than necessary (`apt-get check`: about 21 s before, 2.5 s now). Set `QEMU_CPU` to choose another CPU model; if QEMU rejects the model, the wrapper warns and falls back to QEMU's default.
 
+### Fixed
+
+- `sysroot-rosdep-install` now runs `apt-get update` in the sysroot when its apt package lists are missing (images drop them to save space) or were last refreshed more than 24 hours ago (`SYSROOT_APT_MAX_AGE_HOURS`, `0` refreshes on every run). Before, rosdep skipped every system dependency on an image without lists, and the cross build then failed on missing packages such as `cv_bridge`. When no lists can be fetched (no network or DNS), the script stops with an error; when only a refresh fails, it warns and continues with the lists it has.
+
 ## [1.6.0] - 2026-10-28
 
 ### Added
